@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechieGuide - Your Engineering Roadmap</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        :root {
+            --primary-color: #4A90E2; 
+            --secondary-color: #50E3C2;
+            --dark-bg: #1A1A2E;
+            --light-text: #F4F4F9;
+            --dark-text: #333;
+            --light-grey: #e9ecef;
+            --completed-green: #4CAF50;
+            --locked-grey: #bdbdbd;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Poppins', sans-serif; background-color: #fcfcfc; color: var(--dark-text); line-height: 1.6; overflow-x: hidden; }
+        .hidden { display: none !important; }
+
+        /* --- Header, Hero, Branches, Footer, etc. --- */
+        header { background-color: var(--dark-bg); color: var(--light-text); padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); }
+        #logo { font-size: 1.8rem; font-weight: 700; color: var(--secondary-color); text-decoration: none; }
+        nav a { color: var(--light-text); text-decoration: none; margin: 0 15px; font-weight: 600; }
+        #login-status { display: flex; align-items: center; gap: 15px; }
+        #user-display { font-size: 0.9em; color: var(--secondary-color); }
+        #login-btn, #logout-btn { background-color: var(--primary-color); color: var(--light-text); padding: 10px 20px; border: none; border-radius: 50px; text-decoration: none; font-weight: 600; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        #hero { background: linear-gradient(rgba(26, 26, 46, 0.85), rgba(26, 26, 46, 0.85)), url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxfDB8MXxyYW5kb218MHx8dGVjaHx8fHx8fDE3MjY4NjE0ODI&lib=rb-4.0.3&q=80&w=1080') no-repeat center center/cover; height: 90vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: var(--light-text); padding: 0 20px; position: relative; overflow: hidden; }
+        #hero h1 { font-size: 3.8rem; animation: fadeInSlideUp 1s ease-out forwards 0.5s; opacity: 0; transform: translateY(20px); }
+        #hero p { font-size: 1.3rem; max-width: 700px; margin-bottom: 2.5rem; animation: fadeInSlideUp 1s ease-out forwards 0.7s; opacity: 0; transform: translateY(20px); }
+        .cta-button { background: linear-gradient(45deg, var(--primary-color), var(--secondary-color)); color: white; padding: 18px 35px; font-size: 1.3rem; font-weight: 700; text-decoration: none; border-radius: 50px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); animation: fadeInSlideUp 1s ease-out forwards 0.9s; opacity: 0; transform: translateY(20px); }
+        @keyframes fadeInSlideUp { to { opacity: 1; transform: translateY(0); } }
+        
+        /* Scroll indicator styles */
+        .scroll-down-indicator { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); width: 30px; height: 50px; border: 2px solid var(--light-text); border-radius: 20px; display: flex; justify-content: center; align-items: flex-start; padding-top: 5px; animation: bounce 2s infinite; }
+        .scroll-down-indicator::after { content: ''; width: 4px; height: 10px; background-color: var(--light-text); border-radius: 2px; display: block; }
+        @keyframes bounce { 0%, 20%, 50%, 80%, 100% { transform: translateY(0) translateX(-50%); } 40% { transform: translateY(-10px) translateX(-50%); } 60% { transform: translateY(-5px) translateX(-50%); } }
+
+        #branches-section { padding: 100px 5%; text-align: center; background-color: var(--light-grey); }
+        #branches-section h2 { font-size: 2.8rem; margin-bottom: 3.5rem; color: var(--dark-bg); }
+        .branches-container { display: flex; justify-content: center; gap: 2.5rem; flex-wrap: wrap; }
+        .branch-btn { background-color: white; color: var(--dark-text); border: none; padding: 30px 45px; font-size: 1.2rem; font-weight: 600; border-radius: 12px; cursor: pointer; min-width: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1); transition: transform 0.3s ease, background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease; }
+        .branch-btn .icon { font-size: 3rem; margin-bottom: 15px; color: var(--primary-color); transition: color 0.3s ease; }
+        .branch-btn:hover { transform: translateY(-15px) rotateZ(-1deg); background-color: var(--primary-color); color: var(--light-text); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25); }
+        .branch-btn:hover .icon { color: var(--secondary-color); }
+        footer { background-color: var(--dark-bg); color: var(--light-text); text-align: center; padding: 2.5rem 5%; font-size: 0.95rem; }
+        footer a { color: var(--secondary-color); text-decoration: none; margin: 0 10px; }
+        .page-title { font-size: 2.8rem; color: var(--dark-bg); text-align: center; margin-bottom: 1rem; }
+        .page-subtitle { font-size: 1.5rem; color: var(--primary-color); text-align: center; margin-bottom: 3.5rem; }
+        .year-cards-container { display: flex; justify-content: center; gap: 2rem; flex-wrap: wrap; padding: 50px 0;}
+        .year-card { background: #fff; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 280px; padding: 2rem; text-align: center; border-top: 5px solid var(--primary-color); cursor: pointer; transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .year-card:hover { transform: translateY(-15px); box-shadow: 0 15px 40px rgba(74, 144, 226, 0.3); }
+        .year-card h3 { font-size: 2rem; color: var(--primary-color); margin-bottom: 0.5rem; }
+        .year-card p { font-size: 0.9rem; color: #666; }
+        #login-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.7); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        #login-modal-overlay.visible { opacity: 1; pointer-events: auto; }
+        #login-modal { background-color: var(--dark-bg); color: var(--light-text); padding: 2.5rem; border-radius: 15px; width: 90%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; }
+        #login-modal h2 { text-align: center; margin-bottom: 1.5rem; color: var(--secondary-color); }
+        .form-group { margin-bottom: 1rem; }
+        .form-group input { width: 100%; padding: 12px; border-radius: 5px; border: 1px solid #555; background-color: #333; color: var(--light-text); font-size: 1rem; }
+        #login-submit-btn { width: 100%; padding: 15px; border: none; border-radius: 5px; background: var(--primary-color); color: white; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+        .modal-close-btn { position: absolute; top: 10px; right: 15px; font-size: 2rem; color: #aaa; cursor: pointer; }
+        
+        /* --- ROADMAP PAGE & NEW RESOURCE PAGE STYLES --- */
+        #roadmap-section, #resource-section { padding: 30px 15px; background-color: var(--light-grey); transition: opacity 0.5s ease, transform 0.5s ease; }
+        .view-hidden { position: absolute; top: 0; left: 0; width: 100%; opacity: 0; pointer-events: none; transform: translateX(-100px); }
+        #roadmap-svg-container { position: relative; display: flex; justify-content: center; align-items: center; }
+        #roadmap-svg { max-width: 100%; height: auto; }
+        .road-path { stroke: #d0d0d0; stroke-width: 50; fill: none; }
+        .road-line { stroke: white; stroke-width: 2; stroke-dasharray: 15 20; fill: none; stroke-linecap: round; }
+        .milestone-group { cursor: pointer; font-family: 'Poppins', sans-serif; }
+        .milestone-group .milestone-circle { stroke-width: 5; fill: white; transition: all 0.3s ease; }
+        .milestone-group .milestone-icon { font-size: 28px; }
+        .milestone-group .milestone-text { font-size: 14px; font-weight: 600; fill: var(--dark-text); }
+        .milestone-group.unlocked .milestone-circle { stroke: var(--primary-color); }
+        .milestone-group.completed .milestone-circle { stroke: var(--completed-green); fill: #e8f5e9; }
+        .milestone-group.locked { opacity: 0.5; cursor: not-allowed; }
+        #player-needle { fill: #ff4081; stroke: white; stroke-width: 2; transition: transform 1s ease-out; transform-origin: center bottom; }
+        
+        /* Resource View Styling */
+        #resource-section .container { max-width: 900px; margin: 0 auto; background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        .resource-item { display: flex; align-items: center; background-color: #f0f4f8; margin-bottom: 10px; padding: 15px; border-radius: 8px; }
+        .resource-item input[type="checkbox"] { width: 20px; height: 20px; margin-right: 15px; }
+        .resource-item a { text-decoration: none; color: var(--primary-color); font-weight: 600; }
+        #mark-skill-complete-btn { background-color: var(--completed-green); color: white; padding: 12px 25px; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; transition: all 0.3s ease; display: block; margin-top: 2rem; margin-left: auto; }
+        #mark-skill-complete-btn:disabled { background-color: var(--locked-grey); cursor: not-allowed; }
+        .back-btn { background-color: #fff; color: var(--primary-color); border: 2px solid var(--primary-color); padding: 8px 16px; font-size: 1rem; font-weight: 600; border-radius: 50px; cursor: pointer; transition: all 0.3s ease; margin-bottom: 2rem; }
+        .back-btn:hover { background-color: var(--primary-color); color: #fff; }
+
+        /* --- Quiz Modal --- */
+        #quiz-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.7); display: flex; justify-content: center; align-items: center; z-index: 2000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        #quiz-modal-overlay.visible { opacity: 1; pointer-events: auto; }
+        #quiz-modal { background-color: var(--dark-bg); color: var(--light-text); padding: 2rem; border-radius: 15px; width: 90%; max-width: 700px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; display: flex; flex-direction: column; max-height: 90vh; }
+        #quiz-content { flex-grow: 1; overflow-y: auto; padding-right: 10px; }
+        #quiz-title { text-align: center; margin-bottom: 1.5rem; color: var(--secondary-color); }
+        #question-counter { text-align: right; font-size: 0.9rem; color: #aaa; margin-bottom: 1rem; }
+        #question-text { font-size: 1.2rem; font-weight: 600; margin-bottom: 1.5rem; }
+        #options-container .option { display: block; background-color: #333; margin-bottom: 10px; padding: 15px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; transition: border-color 0.2s; }
+        #options-container .option:hover { border-color: var(--secondary-color); }
+        #options-container input[type="radio"]:checked + label { border-color: var(--primary-color); background-color: #4A90E2; }
+        #options-container input[type="radio"] { display: none; }
+        #quiz-navigation { text-align: right; border-top: 1px solid #444; padding-top: 1.5rem; margin-top: 1.5rem; }
+        #quiz-next-btn { background-color: var(--primary-color); color: var(--light-text); padding: 12px 28px; border: none; border-radius: 50px; text-decoration: none; font-weight: 600; cursor: pointer; }
+        #results-view { text-align: center; padding: 2rem; }
+        #score-text { font-size: 1.8rem; color: var(--secondary-color); margin: 1rem 0; font-weight: 700; line-height: 1.2; }
+        #quiz-result-message { font-size: 1.1rem; color: var(--light-text); margin-bottom: 1.5rem; }
+
+    </style>
+</head>
+<body>
+    <header>
+        <a href="#" id="logo">TechieGuide</a>
+        <nav>
+            <a href="#" id="home-nav-link">Home</a>
+            <a href="#branches-section" id="branch-nav-link">Branches</a>
+            <a href="#" id="help-nav-link">Help</a>
+        </nav>
+        <div id="login-status">
+            <span id="user-display" class="hidden"></span>
+            <a href="#" id="login-btn">Login / Sign Up</a>
+            <a href="#" id="logout-btn" class="hidden">Logout</a>
+        </div>
+    </header>
+
+    <main>
+        <div id="homepage-content">
+            <section id="hero">
+                <h1>Your Ultimate Engineering Roadmap.</h1>
+                <p>Curated learning paths for every branch and year. Track your progress, test your skills, and get industry-ready.</p>
+                <a href="#branches-section" class="cta-button">Choose Your Branch</a>
+                <div class="scroll-down-indicator"></div>
+            </section>
+            <section id="branches-section">
+                <h2>Embark on Your Journey: Select Your Branch</h2>
+                <div class="branches-container">
+                    <button class="branch-btn" data-branch="CSE"><span class="icon">💻</span> Computer Science Engineering</button>
+                    <button class="branch-btn" data-branch="ME"><span class="icon">⚙️</span> Mechanical Engineering</button>
+                    <button class="branch-btn" data-branch="ECE"><span class="icon">📡</span> Electronics & Communication</button>
+                    <button class="branch-btn" data-branch="CE"><span class="icon">🏗️</span> Civil Engineering</button>
+                </div>
+            </section>
+        </div>
+
+        <section id="years-section" class="hidden">
+            <button class="back-btn" id="back-to-branches-btn">← Back to Branches</button>
+            <h2 id="branch-title" class="page-title"></h2>
+            <p class="page-subtitle">Choose your year to see the roadmap</p>
+            <div class="year-cards-container">
+                <div class="year-card" data-year="1"><h3>First Year</h3><p>Laying the Foundation.</p></div>
+                <div class="year-card" data-year="2"><h3>Second Year</h3><p>Diving Deeper.</p></div>
+                <div class="year-card" data-year="3"><h3>Third Year</h3><p>Specialization.</p></div>
+                <div class="year-card" data-year="4"><h3>Fourth Year</h3><p>Mastery & Projects.</p></div>
+            </div>
+        </section>
+        
+        <div id="roadmap-container" class="hidden">
+            <section id="roadmap-section">
+                <button class="back-btn" id="back-to-years-btn">← Back to Years</button>
+                <h2 id="roadmap-title" class="page-title"></h2>
+                <div id="roadmap-svg-container">
+                    <svg id="roadmap-svg" width="1000" height="800" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+            </section>
+            
+            <section id="resource-section" class="view-hidden">
+                <button class="back-btn" id="back-to-roadmap-btn">← Back to Roadmap</button>
+                <div class="container">
+                    <h2 id="resource-title" class="page-title"></h2>
+                    <ul id="resource-list"></ul>
+                    <a href="#" id="start-test-btn" class="cta-button" style="float: right; margin-top: 1rem; text-decoration:none;">Take the Test</a>
+                    <button id="mark-skill-complete-btn">Mark Skill as Complete</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <p>Copyright &copy; 2025 TechieGuide. All rights reserved.</p>
+        <p><a href="#">About Us</a> | <a href="#">Contact</a></p>
+    </footer>
+
+    <div id="login-modal-overlay" class="hidden">
+        <div id="login-modal">
+            <span class="modal-close-btn">&times;</span>
+            <h2>Login or Sign Up</h2>
+            <form id="login-form">
+                <div class="form-group"><label for="username">Username</label><input type="text" id="username" required></div>
+                <div class="form-group"><label for="password">Password</label><input type="password" id="password" required></div>
+                <button type="submit" id="login-submit-btn">Continue</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="quiz-modal-overlay" class="hidden">
+        <div id="quiz-modal">
+            <span id="quiz-close-btn" class="modal-close-btn">&times;</span>
+            <h2 id="quiz-title">Skill Test</h2>
+            <div id="quiz-content">
+                <div id="question-view">
+                    <p id="question-counter"></p>
+                    <p id="question-text"></p>
+                    <div id="options-container"></div>
+                </div>
+                <div id="results-view" class="hidden">
+                    <h3>Test Completed!</h3>
+                    <p id="score-text"></p>
+                    <p id="quiz-result-message"></p>
+                    <button id="quiz-close-results-btn" class="cta-button" style="font-size: 1rem; padding: 12px 25px; margin-top: 1rem;">Close</button>
+                </div>
+            </div>
+            <div id="quiz-navigation">
+                <button id="quiz-next-btn">Next →</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // --- QUIZ DATA IS NOW INCLUDED IN THE ROADMAP DATA ---
+        const roadmapData = {
+            branches: { 'CSE': 'Computer Science Engineering', 'ME': 'Mechanical Engineering', 'ECE': 'Electronics & Communication', 'CE': 'Civil Engineering' },
+            roadmaps: {
+                // --- COMPUTER SCIENCE ENGINEERING (CSE) ---
+                'CSE-1': { title: 'First Year CS Roadmap', phases: [ 
+                    { id: 'cse1-p1', name: 'Programming Fundamentals', icon: '💻', resources: [{name: 'Harvard\'s CS50x Official Website', url:'https://cs50.harvard.edu/x/2024/'}, {name: 'GeeksforGeeks - C Programming', url:'https://www.geeksforgeeks.org/c-programming-language/'}], 
+                        quiz: [
+                            { q: "What is the correct syntax to output 'Hello World' in C?", o: ["printf('Hello World');", "cout << 'Hello World';", "System.out.println('Hello World');"], a: "printf('Hello World');" },
+                            { q: "Which of the following is not a valid C variable name?", o: ["int number;", "float rate;", "int $main;", "int my_variable;"], a: "int $main;" },
+                            { q: "All keywords in C are in _______", o: ["Lowercase letters", "Uppercase letters", "CamelCase letters", "None of the mentioned"], a: "Lowercase letters" },
+                            { q: "Which is valid C expression?", o: ["int my_num = 100,000;", "int my_num = 100000;", "int my num = 10000;", "int $my_num = 10000;"], a: "int my_num = 100000;" },
+                            { q: "What is an array?", o: ["A group of elements of same data type", "A group of elements of different data type", "A special variable", "A function"], a: "A group of elements of same data type" }
+                        ]
+                    }, 
+                    { id: 'cse1-p2', name: 'Web Dev Basics', icon: '🌐', resources: [{name: 'The Odin Project', url:'https://www.theodinproject.com/paths/foundations/courses/foundations'},{name:'MDN Web Docs', url:'https://developer.mozilla.org/'}],
+                        quiz: [
+                            { q: "What does HTML stand for?", o: ["Hyper Text Markup Language", "Home Tool Markup Language", "Hyperlinks and Text Markup Language"], a: "Hyper Text Markup Language" },
+                            { q: "Which CSS property is used to change the text color of an element?", o: ["color", "text-color", "font-color"], a: "color" },
+                            { q: "What is the correct HTML for referring to an external style sheet?", o: ["<link rel='stylesheet' type='text/css' href='mystyle.css'>", "<style src='mystyle.css'>", "<stylesheet>mystyle.css</stylesheet>"], a: "<link rel='stylesheet' type='text/css' href='mystyle.css'>" },
+                            { q: "Which HTML tag is used to define an internal style sheet?", o: ["<style>", "<css>", "<script>"], a: "<style>" },
+                            { q: "How do you write 'Hello World' in an alert box using JavaScript?", o: ["alert('Hello World');", "msg('Hello World');", "alertBox('Hello World');"], a: "alert('Hello World');" }
+                        ]
+                    }, 
+                    { id: 'cse1-p3', name: 'Intro to Databases', icon: '🗃️', resources: [{name: 'SQLBolt - Interactive Tutorial', url:'https://sqlbolt.com/'}, {name: 'GeeksforGeeks - SQL Tutorial', url:'https://www.geeksforgeeks.org/sql-tutorial/'}],
+                        quiz: [
+                            { q: "What does SQL stand for?", o: ["Structured Query Language", "Strong Question Language", "Structured Question Language"], a: "Structured Query Language" },
+                            { q: "Which SQL statement is used to extract data from a database?", o: ["SELECT", "GET", "EXTRACT"], a: "SELECT" },
+                            { q: "Which SQL statement is used to update data in a database?", o: ["UPDATE", "MODIFY", "SAVE AS"], a: "UPDATE" },
+                            { q: "Which SQL keyword is used to sort the result-set?", o: ["ORDER BY", "SORT", "SORT BY"], a: "ORDER BY" },
+                            { q: "What is the most common type of join?", o: ["INNER JOIN", "OUTSIDE JOIN", "FULL JOIN"], a: "INNER JOIN" }
+                        ]
+                    }, 
+                    { id: 'cse1-p4', name: 'Version Control with Git', icon: '📦', resources: [{name: 'Pro Git Book (Free)', url:'https://git-scm.com/book/en/v2'}, {name: 'GitHub Skills', url:'https://skills.github.com/'}],
+                        quiz: [
+                            { q: "What is Git?", o: ["A version control system", "A programming language", "A database"], a: "A version control system" },
+                            { q: "What command is used to stage files for a commit?", o: ["git add", "git commit", "git stage"], a: "git add" },
+                            { q: "What is the command to create a new branch?", o: ["git checkout -b <branch_name>", "git branch new <branch_name>", "git new branch <branch_name>"], a: "git checkout -b <branch_name>" },
+                            { q: "How do you push changes to a remote repository?", o: ["git push", "git upload", "git remote send"], a: "git push" },
+                            { q: "What is a 'merge conflict'?", o: ["When Git cannot automatically resolve differences in code between two commits", "An error in the Git installation", "A bug in your code"], a: "When Git cannot automatically resolve differences in code between two commits" }
+                        ]
+                    }, 
+                    { id: 'cse1-p5', name: 'First Year Capstone', icon: '🏆', resources: [{name: 'Guide: Build a Personal Portfolio Website', url:'https://www.freecodecamp.org/news/how-to-create-a-portfolio-website/'}],
+                        quiz: [
+                            { q: "What is the primary purpose of a portfolio website?", o: ["To showcase your skills and work", "To sell products", "To write blog posts"], a: "To showcase your skills and work" },
+                            { q: "Which of these is a key section in a developer's portfolio?", o: ["Projects", "Favorite Foods", "Daily Schedule"], a: "Projects" },
+                            { q: "What does 'responsive design' mean for a website?", o: ["The website works well on all devices (desktops, tablets, phones)", "The website responds quickly", "The website has a contact form"], a: "The website works well on all devices (desktops, tablets, phones)" },
+                            { q: "Which file is the main entry point for a website?", o: ["index.html", "main.js", "style.css"], a: "index.html" },
+                            { q: "Where can you host a static website for free?", o: ["GitHub Pages", "Amazon Web Services (EC2)", "Google Cloud"], a: "GitHub Pages" }
+                        ]
+                    } 
+                ]},
+                'CSE-2': { title: 'Second Year CS Roadmap', phases: [ 
+                    { id: 'cse2-p1', name: 'Object-Oriented Programming', icon: '☕', resources:[{name:'Java Programming by University of Helsinki', url:'https://java-programming.mooc.fi/'}, {name: 'GeeksforGeeks - Java', url:'https://www.geeksforgeeks.org/java/'}], 
+                        quiz: [
+                            { q: "Which concept is not part of OOP?", o: ["Procedural programming", "Inheritance", "Polymorphism", "Encapsulation"], a: "Procedural programming" },
+                            { q: "What is encapsulation?", o: ["Binding data and methods that work on that data together", "Creating a new class from an existing class", "A procedure for executing code"], a: "Binding data and methods that work on that data together" },
+                            { q: "In Java, what keyword is used for inheritance?", o: ["extends", "inherits", "derives"], a: "extends" },
+                            { q: "What is polymorphism?", o: ["The ability of an object to take on many forms", "A way to hide data", "A type of loop"], a: "The ability of an object to take on many forms" },
+                            { q: "A class is a ______ for an object.", o: ["blueprint", "instance", "method"], a: "blueprint" }
+                        ]
+                    }, 
+                    { id: 'cse2-p2', name: 'Data Structures & Algorithms', icon: '🔗', resources:[{name:'GeeksforGeeks - DSA', url:'https://www.geeksforgeeks.org/data-structures/'},{name:'freeCodeCamp - DSA Course', url:'https://www.freecodecamp.org/news/data-structures-and-algorithms-in-javascript/'}], 
+                        quiz: [
+                            { q: "Which data structure uses LIFO?", o: ["Stack", "Queue", "Array"], a: "Stack" },
+                            { q: "What is the time complexity of accessing an element in an array by its index?", o: ["O(1)", "O(n)", "O(log n)"], a: "O(1)" },
+                            { q: "A binary search algorithm can only be used on a _______ array.", o: ["sorted", "large", "numeric"], a: "sorted" },
+                            { q: "Which data structure is best for implementing a priority queue?", o: ["Heap", "Stack", "Linked List"], a: "Heap" },
+                            { q: "What does FIFO stand for?", o: ["First In, First Out", "First In, First On", "Fast In, Fast Out"], a: "First In, First Out" }
+                        ]
+                    }, 
+                    { id: 'cse2-p3', name: 'Operating Systems', icon: '⚙️', resources:[{name:'GeeksforGeeks - OS Notes', url:'https://www.geeksforgeeks.org/operating-systems/'},{name:'TutorialsPoint - OS', url:'https://www.tutorialspoint.com/operating_system/index.htm'}], 
+                        quiz: [
+                            { q: "What is the main function of an Operating System?", o: ["To manage computer hardware and software resources", "To run applications", "To connect to the internet"], a: "To manage computer hardware and software resources" },
+                            { q: "What is a 'process' in OS terms?", o: ["A program in execution", "A file on the disk", "A hardware component"], a: "A program in execution" },
+                            { q: "What is virtual memory?", o: ["A memory management technique that provides an 'idealized' memory for programs", "A physical RAM chip", "A type of CPU"], a: "A memory management technique that provides an 'idealized' memory for programs" },
+                            { q: "Which of these is a CPU scheduling algorithm?", o: ["First-Come, First-Served", "LIFO", "Merge Sort"], a: "First-Come, First-Served" },
+                            { q: "What is a deadlock?", o: ["A situation where two or more processes are blocked forever, waiting for each other", "A system crash", "A security vulnerability"], a: "A situation where two or more processes are blocked forever, waiting for each other" }
+                        ]
+                    }, 
+                    { id: 'cse2-p4', name: 'Database Management', icon: '💾', resources:[{name:'GeeksforGeeks - DBMS Notes', url:'https://www.geeksforgeeks.org/dbms/'},{name:'Javatpoint - DBMS', url:'https://www.javatpoint.com/dbms-tutorial'}], 
+                        quiz: [
+                            { q: "What is a primary key?", o: ["A unique identifier for a record in a table", "The first column of a table", "A foreign key"], a: "A unique identifier for a record in a table" },
+                            { q: "What does DBMS stand for?", o: ["Database Management System", "Data Management System", "Database Manipulation System"], a: "Database Management System" },
+                            { q: "What is normalization?", o: ["The process of organizing columns and tables to minimize data redundancy", "The process of deleting data", "The process of backing up a database"], a: "The process of organizing columns and tables to minimize data redundancy" },
+                            { q: "A _______ links two tables together.", o: ["foreign key", "primary key", "super key"], a: "foreign key" },
+                            { q: "Which of the following is a type of database?", o: ["Relational", "Procedural", "Object-Oriented Language"], a: "Relational" }
+                        ]
+                    }, 
+                    { id: 'cse2-p5', name: 'Second Year Capstone', icon: '🏆', resources:[{name:'Solve 50 LeetCode Problems', url:'https://leetcode.com/problemset/'}], 
+                        quiz: [
+                            { q: "Which category does the 'Two Sum' problem fall under?", o: ["Array", "Linked List", "Tree"], a: "Array" },
+                            { q: "What is a common approach for solving problems involving string palindromes?", o: ["Two Pointers", "Hashing", "Sorting"], a: "Two Pointers" },
+                            { q: "A problem asking for the shortest path in an unweighted graph is typically solved using?", o: ["Breadth-First Search (BFS)", "Depth-First Search (DFS)", "Dijkstra's Algorithm"], a: "Breadth-First Search (BFS)" },
+                            { q: "What is the main goal of solving LeetCode problems?", o: ["To improve problem-solving and coding skills for interviews", "To build applications", "To learn database management"], a: "To improve problem-solving and coding skills for interviews" },
+                            { q: "The 'Maximum Subarray' problem can be efficiently solved using which algorithm?", o: ["Kadane's Algorithm", "Bubble Sort", "Binary Search"], a: "Kadane's Algorithm" }
+                        ]
+                    } 
+                ]},
+                'CSE-3': { title: 'Third Year CS Roadmap', phases: [
+                    { id: 'cse3-p1', name: 'Computer Networks', icon: '🌐', resources:[{name:'GeeksforGeeks - CN Notes', url:'https://www.geeksforgeeks.org/computer-network-tutorials/'}, {name: 'Javatpoint - CN', url:'https://www.javatpoint.com/computer-network-tutorial'}], 
+                        quiz: [
+                            { q: "What are the layers of the OSI Model?", o: ["7", "5", "4"], a: "7" },
+                            { q: "Which protocol operates at the Transport Layer?", o: ["TCP", "IP", "HTTP"], a: "TCP" },
+                            { q: "What does IP stand for?", o: ["Internet Protocol", "Internet Provider", "Internal Protocol"], a: "Internet Protocol" },
+                            { q: "A MAC address is a unique identifier for a ______.", o: ["Network Interface Card (NIC)", "Router", "Website"], a: "Network Interface Card (NIC)" },
+                            { q: "What is the function of a router?", o: ["To forward data packets between computer networks", "To provide a physical connection", "To translate domain names to IP addresses"], a: "To forward data packets between computer networks" }
+                        ]
+                    },
+                    { id: 'cse3-p2', name: 'Software Engineering', icon: '🛠️', resources:[{name:'GeeksforGeeks - SE Notes', url:'https://www.geeksforgeeks.org/software-engineering/'}, {name:'TutorialsPoint - SE', url:'https://www.tutorialspoint.com/software_engineering/index.htm'}], 
+                        quiz: [
+                            { q: "Which of these is a software development lifecycle model?", o: ["Waterfall Model", "TCP/IP Model", "OSI Model"], a: "Waterfall Model" },
+                            { q: "What is Agile methodology?", o: ["An iterative approach to project management and software development", "A linear, sequential approach", "A type of programming language"], a: "An iterative approach to project management and software development" },
+                            { q: "What does 'Requirement Gathering' involve?", o: ["Understanding and documenting what the customer wants", "Writing code", "Testing the software"], a: "Understanding and documenting what the customer wants" },
+                            { q: "What is the purpose of software testing?", o: ["To find bugs and ensure quality", "To design the user interface", "To deploy the application"], a: "To find bugs and ensure quality" },
+                            { q: "UML stands for _______.", o: ["Unified Modeling Language", "Universal Markup Language", "Unified Markup Language"], a: "Unified Modeling Language" }
+                        ]
+                    },
+                    { id: 'cse3-p3', name: 'Compiler Design', icon: '📜', resources:[{name:'GeeksforGeeks - Compiler Design Notes', url:'https://www.geeksforgeeks.org/compiler-design-tutorials/'}, {name: 'TutorialsPoint - Compiler Design', url:'https://www.tutorialspoint.com/compiler_design/index.htm'}], 
+                        quiz: [
+                            { q: "What is the main role of a compiler?", o: ["To translate high-level programming language to machine code", "To execute the program", "To debug the code"], a: "To translate high-level programming language to machine code" },
+                            { q: "Which is the first phase of a compiler?", o: ["Lexical Analysis", "Syntax Analysis", "Code Generation"], a: "Lexical Analysis" },
+                            { q: "What does a parser do?", o: ["It performs syntax analysis", "It generates tokens", "It optimizes the code"], a: "It performs syntax analysis" },
+                            { q: "What is a 'symbol table'?", o: ["A data structure used by a compiler to store information about identifiers", "A table of programming symbols", "A part of the executable file"], a: "A data structure used by a compiler to store information about identifiers" },
+                            { q: "An interpreter is different from a compiler because it _______.", o: ["translates and executes code line-by-line", "generates an executable file", "is faster"], a: "translates and executes code line-by-line" }
+                        ]
+                    },
+                    { id: 'cse3-p4', name: 'Intro to AI/ML', icon: '🤖', resources:[{name:"Google - Machine Learning Crash Course", url:'https://developers.google.com/machine-learning/crash-course'}, {name: 'Kaggle - Intro to ML', url:'https://www.kaggle.com/learn/intro-to-machine-learning'}], 
+                        quiz: [
+                            { q: "Which is an example of Supervised Learning?", o: ["Image Classification", "Clustering", "Dimensionality Reduction"], a: "Image Classification" },
+                            { q: "What is 'overfitting' in machine learning?", o: ["When a model performs well on training data but poorly on new, unseen data", "When a model is too simple", "When the data is insufficient"], a: "When a model performs well on training data but poorly on new, unseen data" },
+                            { q: "A decision tree is a type of _______.", o: ["Supervised learning algorithm", "Unsupervised learning algorithm", "Reinforcement learning algorithm"], a: "Supervised learning algorithm" },
+                            { q: "What is the purpose of a 'training set'?", o: ["To train the model", "To test the model's performance", "To validate the model"], a: "To train the model" },
+                            { q: "Neural Networks are inspired by the _______.", o: ["Human brain", "Computer architecture", "Laws of physics"], a: "Human brain" }
+                        ]
+                    },
+                    { id: 'cse3-p5', name: 'Third Year Capstone', icon: '🏆', resources:[{name:'GeeksforGeeks - MERN Stack Tutorial', url:'https://www.geeksforgeeks.org/mern-stack/'}, {name: 'DigitalOcean - MERN Stack Tutorial', url:'https://www.digitalocean.com/community/tutorials/getting-started-with-the-mern-stack'}], 
+                        quiz: [
+                            { q: "What does 'M' in MERN stack stand for?", o: ["MongoDB", "MySQL", "MariaDB"], a: "MongoDB" },
+                            { q: "Which part of MERN is a front-end library for building user interfaces?", o: ["React", "Express.js", "Node.js"], a: "React" },
+                            { q: "Node.js is a _______.", o: ["JavaScript runtime environment", "Database", "Front-end framework"], a: "JavaScript runtime environment" },
+                            { q: "What is the role of Express.js in the MERN stack?", o: ["It's a back-end web application framework for Node.js", "It's a database", "It manages the front-end components"], a: "It's a back-end web application framework for Node.js" },
+                            { q: "MERN is a _______ stack.", o: ["JavaScript", "Python", "Java"], a: "JavaScript" }
+                        ]
+                    }
+                ]},
+                'CSE-4': { title: 'Fourth Year CS Roadmap', phases: [
+                    { id: 'cse4-p1', name: 'Cloud Computing', icon: '☁️', resources:[{name:'AWS Certified Cloud Practitioner Official Page', url:'https://aws.amazon.com/certification/certified-cloud-practitioner/'}, {name:'freeCodeCamp AWS Course Video', url:'https://www.youtube.com/watch?v=SOTamWNgDKc'}], 
+                        quiz: [
+                            { q: "Which of these is a major cloud provider?", o: ["Amazon Web Services (AWS)", "Node.js", "React"], a: "Amazon Web Services (AWS)" },
+                            { q: "What is IaaS?", o: ["Infrastructure as a Service", "Internet as a Service", "Integration as a Service"], a: "Infrastructure as a Service" },
+                            { q: "What is a primary benefit of cloud computing?", o: ["Scalability and elasticity", "It's always free", "It doesn't require internet"], a: "Scalability and elasticity" },
+                            { q: "S3 in AWS is a service for _______.", o: ["Object storage", "Virtual servers", "Databases"], a: "Object storage" },
+                            { q: "What is 'serverless' computing?", o: ["A model where the cloud provider manages the servers, and you only pay for execution time", "Computing without any servers", "A type of local hosting"], a: "A model where the cloud provider manages the servers, and you only pay for execution time" }
+                        ]
+                    },
+                    { id: 'cse4-p2', name: 'Cybersecurity', icon: '🛡️', resources:[{name:'Google Cybersecurity Certificate', url:'https://www.coursera.org/professional-certificates/google-cybersecurity'}, {name:'TryHackMe', url:'https://tryhackme.com/'}], 
+                        quiz: [
+                            { q: "What is 'phishing'?", o: ["An attempt to trick users into revealing sensitive information", "A type of virus", "A hardware vulnerability"], a: "An attempt to trick users into revealing sensitive information" },
+                            { q: "The 'C' in the CIA triad stands for _______.", o: ["Confidentiality", "Cybersecurity", "Compliance"], a: "Confidentiality" },
+                            { q: "What is a firewall?", o: ["A network security device that monitors and filters incoming and outgoing network traffic", "An antivirus software", "A physical lock"], a: "A network security device that monitors and filters incoming and outgoing network traffic" },
+                            { q: "What is encryption?", o: ["The process of converting data into a code to prevent unauthorized access", "The process of deleting data", "The process of backing up data"], a: "The process of converting data into a code to prevent unauthorized access" },
+                            { q: "A strong password typically includes _______.", o: ["A mix of upper/lower case letters, numbers, and symbols", "Your name and birthday", "A common dictionary word"], a: "A mix of upper/lower case letters, numbers, and symbols" }
+                        ]
+                    },
+                    { id: 'cse4-p3', name: 'Advanced Algorithms', icon: '📈', resources:[{name:'MIT 6.046J Official Course Page', url:'https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/'}], 
+                        quiz: [
+                            { q: "Dijkstra's algorithm is used to find the _______.", o: ["Shortest path in a weighted graph", "Minimum spanning tree", "Longest path in a graph"], a: "Shortest path in a weighted graph" },
+                            { q: "Which of these is a 'divide and conquer' algorithm?", o: ["Merge Sort", "Bubble Sort", "Insertion Sort"], a: "Merge Sort" },
+                            { q: "What is dynamic programming?", o: ["An optimization technique for solving complex problems by breaking them into simpler subproblems", "A programming language", "A type of data structure"], a: "An optimization technique for solving complex problems by breaking them into simpler subproblems" },
+                            { q: "The travelling salesman problem is an example of an _______ problem.", o: ["NP-hard", "Easy", "Polynomial time"], a: "NP-hard" },
+                            { q: "Kruskal's algorithm is used to find the _______.", o: ["Minimum Spanning Tree", "Shortest Path", "Maximum Flow"], a: "Minimum Spanning Tree" }
+                        ]
+                    },
+                    { id: 'cse4-p4', name: 'Final Year Project', icon: '🚀', resources:[{name:'GitHub - Curated Project Ideas', url:'https://github.com/florinpop17/app-ideas'}, {name:'InterviewBit - Project Ideas List', url:'https://www.interviewbit.com/blog/final-year-projects-for-cse/'}], 
+                        quiz: [
+                            { q: "What is the first step in starting a final year project?", o: ["Choosing a problem and defining the scope", "Writing the code", "Deploying the application"], a: "Choosing a problem and defining the scope" },
+                            { q: "Why is a literature review important for a project?", o: ["To understand existing work and identify gaps", "To copy code from other projects", "It is not important"], a: "To understand existing work and identify gaps" },
+                            { q: "What is a project 'milestone'?", o: ["A specific point in a project's timeline that marks the completion of a major phase", "The final deadline", "A daily task"], a: "A specific point in a project's timeline that marks the completion of a major phase" },
+                            { q: "What should the final project report include?", o: ["Introduction, methodology, results, conclusion", "Only the source code", "A link to the live demo"], a: "Introduction, methodology, results, conclusion" },
+                            { q: "Version control (like Git) is important for a team project because it _______.", o: ["Helps manage changes to the code from multiple people", "Makes the code run faster", "Automatically finds bugs"], a: "Helps manage changes to the code from multiple people" }
+                        ]
+                    },
+                    { id: 'cse4-p5', name: 'Get Industry Ready', icon: '🏆', resources:[{name:'Grokking the System Design Interview', url:'https://www.educative.io/courses/grokking-the-system-design-interview'}], 
+                        quiz: [
+                            { q: "What is 'System Design' in the context of interviews?", o: ["Designing the high-level architecture of a large-scale system", "Designing a user interface", "Writing an algorithm"], a: "Designing the high-level architecture of a large-scale system" },
+                            { q: "What is 'load balancing'?", o: ["Distributing network traffic across multiple servers", "Making a website load faster", "A database optimization technique"], a: "Distributing network traffic across multiple servers" },
+                            { q: "What is a CDN?", o: ["Content Delivery Network", "Central Data Network", "Code Deployment Network"], a: "Content Delivery Network" },
+                            { q: "Why is caching important for system performance?", o: ["It stores frequently accessed data in a fast-access layer to reduce latency", "It encrypts data", "It backs up the database"], a: "It stores frequently accessed data in a fast-access layer to reduce latency" },
+                            { q: "What is a 'behavioral question' in an interview?", o: ["A question about how you handled past work situations", "A technical coding question", "A question about system design"], a: "A question about how you handled past work situations" }
+                        ]
+                    }
+                ]},
+                // --- MECHANICAL ENGINEERING (ME) ---
+                'ME-1': { title: 'First Year ME Roadmap', phases: [
+                    { id: 'me1-p1', name: 'Engineering Drawing', icon: '📐', resources:[{name:'NPTEL Official Course Page', url:'https://nptel.ac.in/courses/112105214'}],
+                        quiz: [
+                            { q: "Which projection is commonly used in the US?", o: ["Third-Angle Projection", "First-Angle Projection", "Isometric Projection"], a: "Third-Angle Projection" },
+                            { q: "What does a hidden line represent in a drawing?", o: ["An edge that is not visible from the current view", "A centerline", "A dimension"], a: "An edge that is not visible from the current view" },
+                            { q: "What is orthographic projection?", o: ["A way of representing a 3D object in 2D", "A perspective drawing", "A type of sketch"], a: "A way of representing a 3D object in 2D" },
+                            { q: "A French curve is used to draw _______.", o: ["Irregular curves", "Straight lines", "Circles"], a: "Irregular curves" },
+                            { q: "The main views in an orthographic drawing are typically _______.", o: ["Front, Top, and Right Side", "Front, Back, and Top", "Top, Bottom, and Left Side"], a: "Front, Top, and Right Side" }
+                        ]
+                    },
+                    { id: 'me1-p2', name: 'Thermodynamics', icon: '🔥', resources:[{name:'NPTEL Official Course Page', url:'https://nptel.ac.in/courses/112105266'}],
+                        quiz: [
+                            { q: "The First Law of Thermodynamics is related to _______.", o: ["Conservation of Energy", "Entropy", "Absolute Zero Temperature"], a: "Conservation of Energy" },
+                            { q: "What is entropy?", o: ["A measure of disorder or randomness in a system", "A measure of heat", "A measure of pressure"], a: "A measure of disorder or randomness in a system" },
+                            { q: "Which process occurs at constant temperature?", o: ["Isothermal", "Isobaric", "Isochoric"], a: "Isothermal" },
+                            { q: "Heat naturally flows from a _______ body to a _______ body.", o: ["hotter, colder", "colder, hotter", "larger, smaller"], a: "hotter, colder" },
+                            { q: "What is an adiabatic process?", o: ["A process with no heat transfer", "A process with no work done", "A process with no change in volume"], a: "A process with no heat transfer" }
+                        ]
+                    },
+                    { id: 'me1-p3', name: 'Engineering Mechanics', icon: '⚙️', resources:[{name:'NPTEL Official Course Page', url:'https://nptel.ac.in/courses/112106286'}],
+                        quiz: [
+                            { q: "Newton's First Law is also known as the Law of _______.", o: ["Inertia", "Action-Reaction", "Force and Acceleration"], a: "Inertia" },
+                            { q: "What is friction?", o: ["A force that opposes motion between surfaces in contact", "A type of energy", "The rate of change of velocity"], a: "A force that opposes motion between surfaces in contact" },
+                            { q: "The moment of a force is a measure of its tendency to cause _______.", o: ["Rotation", "Linear motion", "Deformation"], a: "Rotation" },
+                            { q: "For a body in static equilibrium, the net force and net torque are both _______.", o: ["Zero", "Constant", "Non-zero"], a: "Zero" },
+                            { q: "What is the unit of force?", o: ["Newton", "Joule", "Watt"], a: "Newton" }
+                        ]
+                    },
+                    { id: 'me1-p4', name: 'Workshop Practice', icon: '🔩', resources:[{name:'How It\'s Made Channel', url:'https://www.youtube.com/@HowItsMadeTV'}],
+                        quiz: [
+                            { q: "Which tool is used for cutting external threads?", o: ["Die", "Tap", "Reamer"], a: "Die" },
+                            { q: "Welding is a process of _______.", o: ["Joining materials, usually metals, by causing fusion", "Cutting materials", "Bending materials"], a: "Joining materials, usually metals, by causing fusion" },
+                            { q: "What is a lathe used for?", o: ["Rotating a workpiece to perform operations like cutting, sanding, or drilling", "Milling flat surfaces", "Bending sheet metal"], a: "Rotating a workpiece to perform operations like cutting, sanding, or drilling" },
+                            { q: "Which of the following is a safety precaution in a workshop?", o: ["Wearing safety glasses", "Wearing loose clothing", "Working with dull tools"], a: "Wearing safety glasses" },
+                            { q: "A file is used for _______.", o: ["Removing small amounts of material", "Drilling holes", "Measuring dimensions"], a: "Removing small amounts of material" }
+                        ]
+                    },
+                    { id: 'me1-p5', name: 'First Year Capstone', icon: '🏆', resources:[{name:'Build a Simple Mechanical Device', url:'https://www.youtube.com/watch?v=9ia-5f0BwAQ'}],
+                        quiz: [
+                            { q: "What is a simple machine?", o: ["A mechanical device that changes the direction or magnitude of a force", "A complex engine", "A computer program"], a: "A mechanical device that changes the direction or magnitude of a force" },
+                            { q: "A lever consists of a beam or rigid rod pivoted at a fixed hinge, or _______.", o: ["Fulcrum", "Axis", "Joint"], a: "Fulcrum" },
+                            { q: "A gear is a rotating machine part having cut teeth which mesh with another toothed part to transmit _______.", o: ["Torque", "Heat", "Electricity"], a: "Torque" },
+                            { q: "What is mechanical advantage?", o: ["The ratio of the output force to the input force", "The speed of the device", "The efficiency of the device"], a: "The ratio of the output force to the input force" },
+                            { q: "Which of these is considered a simple machine?", o: ["Pulley", "Engine", "Motor"], a: "Pulley" }
+                        ]
+                    }
+                ]},
+                'ME-2': { title: 'Second Year ME Roadmap', phases: [
+                    { id: 'me2-p1', name: 'Strength of Materials', icon: '💪', resources:[{name:'NPTEL Official Course Page', url:'https://nptel.ac.in/courses/112107285'}],
+                        quiz: [
+                            { q: "What is Stress?", o: ["Internal resisting force per unit area", "Total applied force", "Deformation of a material"], a: "Internal resisting force per unit area" },
+                            { q: "What is Strain?", o: ["Deformation per unit length", "Stress per unit area", "Force per unit volume"], a: "Deformation per unit length" },
+                            { q: "Hooke's Law states that stress is proportional to _______.", o: ["Strain", "Force", "Area"], a: "Strain" },
+                            { q: "The point beyond which a material will not return to its original shape is called the _______.", o: ["Elastic limit", "Fracture point", "Ultimate strength"], a: "Elastic limit" },
+                            { q: "What is Young's Modulus a measure of?", o: ["Stiffness", "Ductility", "Strength"], a: "Stiffness" }
+                        ]
+                    },
+                    { id: 'me2-p2', name: 'Fluid Mechanics', icon: '💧', resources:[{name:'NPTEL Official Course Page', url:'https://nptel.ac.in/courses/112105205'}],
+                        quiz: [
+                            { q: "What does Bernoulli's principle state?", o: ["An increase in the speed of a fluid occurs simultaneously with a decrease in pressure", "Pressure is constant in a fluid", "Viscosity is zero in an ideal fluid"], a: "An increase in the speed of a fluid occurs simultaneously with a decrease in pressure" },
+                            { q: "What is viscosity?", o: ["A measure of a fluid's resistance to flow", "The density of a fluid", "The pressure of a fluid"], a: "A measure of a fluid's resistance to flow" },
+                            { q: "Laminar flow is characterized by _______ fluid motion.", o: ["Smooth and orderly", "Chaotic and irregular", "High-speed"], a: "Smooth and orderly" },
+                            { q: "What is Archimedes' principle related to?", o: ["Buoyancy", "Viscosity", "Surface tension"], a: "Buoyancy" },
+                            { q: "The Reynolds number helps predict _______.", o: ["Flow patterns (laminar or turbulent)", "Fluid density", "Fluid pressure"], a: "Flow patterns (laminar or turbulent)" }
+                        ]
+                    },
+                    { id: 'me2-p3', name: 'Theory of Machines', icon: '⚙️', resources:[{name:'NPTEL Official Course Page', url:'https://nptel.ac.in/courses/112104121'}],
+                        quiz: [
+                            { q: "What is a kinematic chain?", o: ["An assembly of links and joints", "A type of engine", "A gear system"], a: "An assembly of links and joints" },
+                            { q: "A mechanism with four links is called a _______.", o: ["Four-bar linkage", "Slider-crank", "Cam and follower"], a: "Four-bar linkage" },
+                            { q: "What is the purpose of a flywheel?", o: ["To store rotational energy and smooth out power fluctuations", "To change direction of motion", "To increase speed"], a: "To store rotational energy and smooth out power fluctuations" },
+                            { q: "A cam is a mechanical component used to transmit motion to a _______.", o: ["Follower", "Gear", "Belt"], a: "Follower" },
+                            { q: "Inversion of a mechanism is obtained by _______.", o: ["Fixing a different link", "Changing the length of a link", "Adding a new link"], a: "Fixing a different link" }
+                        ]
+                    },
+                    { id: 'me2-p4', name: 'Machine Drawing', icon: '✍️', resources:[{name:'Intro to SolidWorks by TutorialsPoint', url:'https://www.tutorialspoint.com/solidworks/index.htm'}],
+                        quiz: [
+                            { q: "What is CAD software used for?", o: ["Creating digital 2D drawings and 3D models", "Simulating fluid flow", "Calculating stress"], a: "Creating digital 2D drawings and 3D models" },
+                            { q: "What is an 'extrude' feature in SolidWorks?", o: ["Adds depth to a 2D sketch", "Creates a hole", "Rounds an edge"], a: "Adds depth to a 2D sketch" },
+                            { q: "What is an 'assembly' in CAD?", o: ["A collection of parts mated together", "A single 3D component", "A 2D drawing"], a: "A collection of parts mated together" },
+                            { q: "A 'fillet' is a feature that _______.", o: ["Rounds a sharp edge or corner", "Cuts a hole", "Mirrors a feature"], a: "Rounds a sharp edge or corner" },
+                            { q: "What is the purpose of a 'mate' in an assembly?", o: ["To define the geometric relationship between parts", "To change the color of a part", "To calculate the weight of a part"], a: "To define the geometric relationship between parts" }
+                        ]
+                    },
+                    { id: 'me2-p5', name: 'Second Year Capstone', icon: '🏆', resources:[{name:'Design a Gear System in SolidWorks', url:'https://www.youtube.com/watch?v=Fpq3hube-aA'}],
+                        quiz: [
+                            { q: "What is the primary function of a gear system?", o: ["To transmit power and motion", "To generate heat", "To reduce friction"], a: "To transmit power and motion" },
+                            { q: "The 'gear ratio' is the ratio of the _______ of two meshing gears.", o: ["Number of teeth", "Material strength", "Diameters"], a: "Number of teeth" },
+                            { q: "What is a 'spur gear'?", o: ["A gear with straight teeth mounted on parallel shafts", "A gear with angled teeth", "A worm gear"], a: "A gear with straight teeth mounted on parallel shafts" },
+                            { q: "What is 'backlash' in a gear system?", o: ["The clearance or gap between meshing gear teeth", "The material of the gear", "The speed of the gear"], a: "The clearance or gap between meshing gear teeth" },
+                            { q: "Why is lubrication important for gears?", o: ["To reduce friction and wear", "To increase noise", "To change the gear ratio"], a: "To reduce friction and wear" }
+                        ]
+                    }
+                ]},
+                'ME-3': { title: 'Third Year ME Roadmap', phases: [
+                    { id: 'me3-p1', name: 'Heat Transfer', icon: '🌡️', resources:[{name:'NPTEL Official Course Page', url:'https://nptel.ac.in/courses/112108289'}], quiz: [{q: 'What are the three modes of heat transfer?', o: ['Conduction, Convection, Radiation', 'Conduction, Advection, Refraction'], a: 'Conduction, Convection, Radiation'}]},
+                    { id: 'me3-p2', name: 'Manufacturing Processes', icon: '🏭', resources:[{name:'NPTEL Official Course Page', url:'https://nptel.ac.in/courses/112107258'}], quiz: [{q: 'What is casting?', o: ['A process where liquid material is poured into a mold', 'A process of joining metals'], a: 'A process where liquid material is poured into a mold'}]},
+                    { id: 'me3-p3', name: 'Machine Design', icon: '📝', resources:[{name:'NPTEL Official Course Page', url:'https://nptel.ac.in/courses/112105125'}], quiz: [{q: 'What is a factor of safety?', o: ['The ratio of ultimate stress to allowable stress', 'The efficiency of a machine'], a: 'The ratio of ultimate stress to allowable stress'}]},
+                    { id: 'me3-p4', name: 'IC Engines', icon: '🚗', resources:[{name:'NPTEL Official Course Page', url:'https://nptel.ac.in/courses/112104273'}], quiz: [{q: 'What is a 4-stroke engine cycle?', o: ['Intake, Compression, Power, Exhaust', 'Intake, Power, Ignition, Exhaust'], a: 'Intake, Compression, Power, Exhaust'}]},
+                    { id: 'me3-p5', name: 'Third Year Capstone', icon: '🏆', resources:[{name:'Design & Simulate a Heat Exchanger', url:'https://www.youtube.com/watch?v=YgZIAkGgLqE'}], quiz: [{q: 'What is a heat exchanger?', o: ['A device used to transfer heat between two or more fluids', 'A device that generates heat'], a: 'A device used to transfer heat between two or more fluids'}]}
+                ]},
+                'ME-4': { title: 'Fourth Year ME Roadmap', phases: [
+                    { id: 'me4-p1', name: 'Robotics', icon: '🤖', resources:[{name:'NPTEL Official Course Page', url:'https://nptel.ac.in/courses/112105249'}], quiz: [{q: 'What is an "end effector"?', o: ["The device at the end of a robotic arm, designed to interact with the environment", "The robot's power source"], a: "The device at the end of a robotic arm, designed to interact with the environment"}]},
+                    { id: 'me4-p2', name: 'Finite Element Analysis', icon: '📊', resources:[{name:'NPTEL Official Course Page', url:'https://nptel.ac.in/courses/105106051'}], quiz: [{q: 'What is FEA used for?', o: ["Simulating physical phenomena using a numerical technique", "Designing CAD models"], a: "Simulating physical phenomena using a numerical technique"}]},
+                    { id: 'me4-p3', name: 'CAD/CAM', icon: '🖥️', resources:[{name:'NPTEL Official Course Page', url:'https://nptel.ac.in/courses/112102101'}], quiz: [{q: 'What does CAM stand for?', o: ["Computer-Aided Manufacturing", "Computer-Aided Modeling"], a: "Computer-Aided Manufacturing"}]},
+                    { id: 'me4-p4', name: 'Final Year Project', icon: '🚀', resources:[{name:'ME Project Ideas', url:'https://www.skyfilabs.com/project-ideas/final-year-projects-for-mechanical-engineering'}], quiz: [{q: 'What is a key component of a project proposal?', o: ["Problem statement and objectives", "The final source code"], a: "Problem statement and objectives"}]},
+                    { id: 'me4-p5', name: 'Get Industry Ready', icon: '🏆', resources:[{name:'Prepare for Core Company Interviews', url:'https://www.youtube.com/watch?v=42z_4AsoG2I'}], quiz: [{q: 'What is GD&T?', o: ["Geometric Dimensioning and Tolerancing", "General Design & Technology"], a: "Geometric Dimensioning and Tolerancing"}]}
+                ]},
+                'ECE-1': { title: 'First Year ECE Roadmap', phases: [
+                    { id: 'ece1-p1', name: 'Basic Electronics', icon: '💡', resources:[], quiz: [{q: "What does a resistor do?", o: ["Resists the flow of electric current", "Stores energy"], a: "Resists the flow of electric current"}] },
+                    { id: 'ece1-p2', name: 'Network Theory', icon: '🔗', resources:[], quiz: [{q: "What is Ohm's Law?", o: ["V = IR", "P = VI"], a: "V = IR"}] },
+                    { id: 'ece1-p3', name: 'Semiconductor Devices', icon: '🔬', resources:[], quiz: [{q: "A diode allows current to flow in how many directions?", o: ["One", "Two"], a: "One"}] },
+                    { id: 'ece1-p4', name: 'C Programming', icon: '💻', resources:[], quiz: [{q: "What is a pointer?", o: ["A variable that stores the memory address of another variable", "A type of loop"], a: "A variable that stores the memory address of another variable"}] },
+                    { id: 'ece1-p5', name: 'First Year Capstone', icon: '🏆', resources:[], quiz: [{q: "What is the function of a 555 Timer IC?", o: ["To produce accurate time delays or oscillations", "To amplify signals"], a: "To produce accurate time delays or oscillations"}] },
+                ]},
+                'ECE-2': { title: 'Second Year ECE Roadmap', phases: [
+                    { id: 'ece2-p1', name: 'Analog Circuits', icon: '📈', resources:[], quiz: [{q: "What is an operational amplifier (Op-Amp)?", o: ["A high-gain voltage amplifier", "A digital logic gate"], a: "A high-gain voltage amplifier"}] },
+                    { id: 'ece2-p2', name: 'Digital Circuits', icon: '🔢', resources:[], quiz: [{q: "Which of these is a universal logic gate?", o: ["NAND", "AND"], a: "NAND"}] },
+                    { id: 'ece2-p3', name: 'Signals & Systems', icon: '🌊', resources:[], quiz: [{q: "What is the Fourier Transform used for?", o: ["To decompose a signal into its constituent frequencies", "To filter a signal"], a: "To decompose a signal into its constituent frequencies"}] },
+                    { id: 'ece2-p4', name: 'Control Systems', icon: '🛂', resources:[], quiz: [{q: "What is 'feedback' in a control system?", o: ["Using the output of a system to modify its input", "An error message"], a: "Using the output of a system to modify its input"}] },
+                    { id: 'ece2-p5', name: 'Second Year Capstone', icon: '🏆', resources:[], quiz: [{q: "What does a 7-segment display show?", o: ["Numbers and some letters", "High-resolution images"], a: "Numbers and some letters"}] },
+                ]},
+                'ECE-3': { title: 'Third Year ECE Roadmap', phases: [
+                     { id: 'ece3-p1', name: 'Microprocessors', icon: '🧠', resources:[], quiz: [{q: "What is the function of the ALU in a microprocessor?", o: ["Performs arithmetic and logic operations", "Stores instructions"], a: "Performs arithmetic and logic operations"}] },
+                    { id: 'ece3-p2', name: 'Communication Systems', icon: '📡', resources:[], quiz: [{q: "What is modulation?", o: ["Varying a property of a carrier signal to transmit information", "Decoding a signal"], a: "Varying a property of a carrier signal to transmit information"}] },
+                    { id: 'ece3-p3', name: 'VLSI Design', icon: '💾', resources:[], quiz: [{q: "What does VLSI stand for?", o: ["Very Large Scale Integration", "Voltage Level System Integration"], a: "Very Large Scale Integration"}] },
+                    { id: 'ece3-p4', name: 'Antennas', icon: '📶', resources:[], quiz: [{q: "What does an antenna do?", o: ["Converts electric power into radio waves, and vice versa", "Generates power"], a: "Converts electric power into radio waves, and vice versa"}] },
+                    { id: 'ece3-p5', name: 'Third Year Capstone', icon: '🏆', resources:[], quiz: [{q: "What does FM stand for in FM radio?", o: ["Frequency Modulation", "Fast Modulation"], a: "Frequency Modulation"}] },
+                ]},
+                'ECE-4': { title: 'Fourth Year ECE Roadmap', phases: [
+                    { id: 'ece4-p1', name: 'Embedded Systems', icon: '🤖', resources:[], quiz: [{q: "What is an embedded system?", o: ["A computer system with a dedicated function within a larger system", "A desktop computer"], a: "A computer system with a dedicated function within a larger system"}] },
+                    { id: 'ece4-p2', name: 'IoT', icon: '🌐', resources:[], quiz: [{q: "What does IoT stand for?", o: ["Internet of Things", "Internet of Technology"], a: "Internet of Things"}] },
+                    { id: 'ece4-p3', name: 'Digital Signal Processing', icon: '🎶', resources:[], quiz: [{q: "What is DSP?", o: ["The use of digital processing to perform signal processing operations", "Analog signal processing"], a: "The use of digital processing to perform signal processing operations"}] },
+                    { id: 'ece4-p4', name: 'Final Year Project', icon: '🚀', resources:[], quiz: [{q: "What is a common IoT protocol?", o: ["MQTT", "HTTP"], a: "MQTT"}] },
+                    { id: 'ece4-p5', name: 'Get Industry Ready', icon: '🏆', resources:[], quiz: [{q: "What is Verilog used for?", o: ["To describe and model electronic systems", "To write application software"], a: "To describe and model electronic systems"}] },
+                ]},
+                'CE-1': { title: 'First Year CE Roadmap', phases: [
+                    { id: 'ce1-p1', name: 'Surveying', icon: '🗺️', resources:[], quiz: [{q: "What is the primary purpose of surveying?", o: ["To determine the terrestrial or three-dimensional positions of points", "To design buildings"], a: "To determine the terrestrial or three-dimensional positions of points"}] },
+                    { id: 'ce1-p2', name: 'Engineering Mechanics', icon: '⚙️', resources:[], quiz: [{q: "What is a free body diagram?", o: ["A diagram showing all external forces acting on an object", "A drawing of a machine"], a: "A diagram showing all external forces acting on an object"}] },
+                    { id: 'ce1-p3', name: 'Building Materials', icon: '🧱', resources:[], quiz: [{q: "What is the main ingredient in cement?", o: ["Limestone", "Sand"], a: "Limestone"}] },
+                    { id: 'ce1-p4', name: 'AutoCAD Basics', icon: '✍️', resources:[], quiz: [{q: "What is the 'trim' command used for in AutoCAD?", o: ["To cut objects at a cutting edge", "To extend objects"], a: "To cut objects at a cutting edge"}] },
+                    { id: 'ce1-p5', name: 'First Year Capstone', icon: '🏆', resources:[], quiz: [{q: "What is a floor plan?", o: ["A diagram showing the layout of a building from above", "A 3D model"], a: "A diagram showing the layout of a building from above"}] },
+                ]},
+                'CE-2': { title: 'Second Year CE Roadmap', phases: [
+                    { id: 'ce2-p1', name: 'Structural Analysis', icon: '🌉', resources:[], quiz: [{q: "What is a 'truss'?", o: ["A structure composed of slender members joined together at their end points", "A solid beam"], a: "A structure composed of slender members joined together at their end points"}] },
+                    { id: 'ce2-p2', name: 'Geotechnical Engg.', icon: '🌍', resources:[], quiz: [{q: "What does geotechnical engineering primarily study?", o: ["Soil and rock behavior", "Water flow"], a: "Soil and rock behavior"}] },
+                    { id: 'ce2-p3', name: 'Fluid Mechanics', icon: '💧', resources:[], quiz: [{q: "What is hydrostatic pressure?", o: ["The pressure exerted by a fluid at equilibrium due to gravity", "The pressure of flowing water"], a: "The pressure exerted by a fluid at equilibrium due to gravity"}] },
+                    { id: 'ce2-p4', name: 'Concrete Technology', icon: '🏢', resources:[], quiz: [{q: "What are the main components of concrete?", o: ["Cement, water, and aggregate", "Steel and sand"], a: "Cement, water, and aggregate"}] },
+                    { id: 'ce2-p5', name: 'Second Year Capstone', icon: '🏆', resources:[], quiz: [{q: "What is the purpose of a concrete mix design?", o: ["To determine the proportions of ingredients to achieve desired properties", "To make concrete look better"], a: "To determine the proportions of ingredients to achieve desired properties"}] },
+                ]},
+                'CE-3': { title: 'Third Year CE Roadmap', phases: [
+                    { id: 'ce3-p1', name: 'RCC Design', icon: '🏗️', resources:[], quiz: [{q: "Why is steel used to reinforce concrete?", o: ["It is strong in tension, unlike concrete", "It is cheap"], a: "It is strong in tension, unlike concrete"}] },
+                    { id: 'ce3-p2', name: 'Transportation Engg.', icon: '🚗', resources:[], quiz: [{q: "What is 'superelevation' on a road?", o: ["Banking of a road on curves", "The grade of a road"], a: "Banking of a road on curves"}] },
+                    { id: 'ce3-p3', name: 'Environmental Engg.', icon: '🌳', resources:[], quiz: [{q: "What is the primary goal of a water treatment plant?", o: ["To produce safe drinking water", "To generate electricity"], a: "To produce safe drinking water"}] },
+                    { id: 'ce3-p4', name: 'Steel Structures', icon: '🛠️', resources:[], quiz: [{q: "Which is a common shape for a steel beam?", o: ["I-beam", "C-beam"], a: "I-beam"}] },
+                    { id: 'ce3-p5', name: 'Third Year Capstone', icon: '🏆', resources:[], quiz: [{q: "What is 'shear force' in a beam?", o: ["A force acting perpendicular to the longitudinal axis of the beam", "A bending force"], a: "A force acting perpendicular to the longitudinal axis of the beam"}] },
+                ]},
+                'CE-4': { title: 'Fourth Year CE Roadmap', phases: [
+                    { id: 'ce4-p1', name: 'Construction Management', icon: '👷', resources:[], quiz: [{q: "What is a Gantt chart used for?", o: ["To illustrate a project schedule", "To design a building"], a: "To illustrate a project schedule"}] },
+                    { id: 'ce4-p2', name: 'Estimating & Costing', icon: '💰', resources:[], quiz: [{q: "What is the main purpose of cost estimation?", o: ["To forecast the cost of a construction project", "To get a loan"], a: "To forecast the cost of a construction project"}] },
+                    { id: 'ce4-p3', name: 'STAAD Pro / Etabs', icon: '📊', resources:[], quiz: [{q: "What is STAAD Pro used for?", o: ["Structural analysis and design", "Drawing floor plans"], a: "Structural analysis and design"}] },
+                    { id: 'ce4-p4', name: 'Final Year Project', icon: '🚀', resources:[], quiz: [{q: "What is a 'bill of quantities'?", o: ["A document listing the quantities of materials required for a project", "The final invoice"], a: "A document listing the quantities of materials required for a project"}] },
+                    { id: 'ce4-p5', name: 'Get Industry Ready', icon: '🏆', resources:[], quiz: [{q: "What is a common interview question for a site engineer?", o: ["How do you ensure quality control on site?", "Can you write a sorting algorithm?"], a: "How do you ensure quality control on site?"}] },
+                ]},
+            }
+        };
+
+        // DOM Elements
+        const homepageContent = document.getElementById('homepage-content');
+        const yearsSection = document.getElementById('years-section');
+        const roadmapContainer = document.getElementById('roadmap-container');
+        const roadmapSection = document.getElementById('roadmap-section');
+        const resourceSection = document.getElementById('resource-section');
+        const branchTitle = document.getElementById('branch-title');
+        const roadmapTitle = document.getElementById('roadmap-title');
+        const branchButtons = document.querySelectorAll('.branch-btn');
+        const yearCards = document.querySelectorAll('.year-card');
+        const homeNavLink = document.getElementById('home-nav-link');
+        const branchNavLink = document.getElementById('branch-nav-link');
+        const helpNavLink = document.getElementById('help-nav-link');
+        const loginBtn = document.getElementById('login-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const userDisplay = document.getElementById('user-display');
+        const loginModalOverlay = document.getElementById('login-modal-overlay');
+        const loginModalCloseBtn = loginModalOverlay.querySelector('.modal-close-btn');
+        const loginForm = document.getElementById('login-form');
+        const backToBranchesBtn = document.getElementById('back-to-branches-btn');
+        const backToYearsBtn = document.getElementById('back-to-years-btn');
+        const backToRoadmapBtn = document.getElementById('back-to-roadmap-btn');
+        
+        // Quiz DOM Elements
+        const quizModalOverlay = document.getElementById('quiz-modal-overlay');
+        const quizModal = document.getElementById('quiz-modal');
+        const quizTitle = document.getElementById('quiz-title');
+        const quizCloseBtn = document.getElementById('quiz-close-btn');
+        const questionView = document.getElementById('question-view');
+        const questionCounter = document.getElementById('question-counter');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const resultsView = document.getElementById('results-view');
+        const scoreText = document.getElementById('score-text');
+        const quizResultMessage = document.getElementById('quiz-result-message');
+        const quizCloseResultsBtn = document.getElementById('quiz-close-results-btn');
+        const quizNavigation = document.getElementById('quiz-navigation');
+        const quizNextBtn = document.getElementById('quiz-next-btn');
+
+        // State
+        let selectedBranch = null, selectedYear = null, currentUser = null, userProgress = {}, currentlyViewingSkill = null;
+        let currentQuiz = [], currentQuestionIndex = 0, userAnswers = [];
+
+        // --- Core Navigation ---
+        function showHomepage() { homepageContent.classList.remove('hidden'); yearsSection.classList.add('hidden'); roadmapContainer.classList.add('hidden'); }
+        function showYearsScreen(branchKey) { selectedBranch = branchKey; homepageContent.classList.add('hidden'); yearsSection.classList.remove('hidden'); roadmapContainer.classList.add('hidden'); branchTitle.textContent = roadmapData.branches[branchKey]; }
+        function showRoadmapScreen(year) { selectedYear = year; yearsSection.classList.add('hidden'); roadmapContainer.classList.remove('hidden'); roadmapSection.classList.remove('view-hidden'); resourceSection.classList.add('view-hidden'); buildRoadmap(); }
+        
+        function showResourceScreen(phase, index) {
+            currentlyViewingSkill = { phase, index };
+            roadmapSection.classList.add('view-hidden');
+            resourceSection.classList.remove('view-hidden');
+            
+            const { name, resources } = phase;
+            document.getElementById('resource-title').textContent = name;
+            const resourceList = document.getElementById('resource-list');
+            const progress = userProgress[phase.id] || { checked: [] };
+
+            resourceList.innerHTML = resources.map((r, i) => `
+                <div class="resource-item">
+                    <input type="checkbox" id="res-${i}" data-index="${i}" ${progress.checked[i] ? 'checked' : ''}>
+                    <label for="res-${i}"><a href="${r.url}" target="_blank">${r.name}</a></label>
+                </div>`).join('');
+            
+            resourceList.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+                checkbox.addEventListener('change', () => {
+                    const resIndex = parseInt(checkbox.dataset.index);
+                    if (!userProgress[phase.id]) userProgress[phase.id] = { checked: [] };
+                    userProgress[phase.id].checked[resIndex] = checkbox.checked;
+                    saveProgress();
+                    updateNeedlePosition();
+                    updateMarkCompleteButtonState();
+                });
+            });
+            updateMarkCompleteButtonState();
+            
+            const startTestBtn = document.getElementById('start-test-btn');
+            startTestBtn.onclick = () => startQuiz(phase);
+        }
+
+        function updateMarkCompleteButtonState() {
+            const { phase } = currentlyViewingSkill;
+            const progress = userProgress[phase.id] || { checked: [] };
+            const allChecked = phase.resources.every((_, i) => progress.checked[i]);
+            document.getElementById('mark-skill-complete-btn').disabled = !allChecked;
+        }
+
+        // --- QUIZ LOGIC ---
+        function startQuiz(phase) {
+            currentQuiz = phase.quiz || [];
+            if (currentQuiz.length === 0) {
+                alert("No test available for this skill yet.");
+                return;
+            }
+            currentQuestionIndex = 0;
+            userAnswers = new Array(currentQuiz.length).fill(null);
+            quizTitle.textContent = `${phase.name} Test`;
+            
+            resultsView.classList.add('hidden');
+            questionView.classList.remove('hidden');
+            quizNavigation.classList.remove('hidden');
+            quizModalOverlay.classList.remove('hidden');
+            quizModalOverlay.classList.add('visible');
+            displayQuestion();
+        }
+        
+        function displayQuestion() {
+            const question = currentQuiz[currentQuestionIndex];
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${currentQuiz.length}`;
+            questionText.textContent = question.q;
+            optionsContainer.innerHTML = '';
+
+            const options = [...question.o];
+            options.forEach((option, index) => {
+                const optionId = `q${currentQuestionIndex}-opt${index}`;
+                const checked = userAnswers[currentQuestionIndex] === option ? 'checked' : '';
+                optionsContainer.innerHTML += `
+                    <div>
+                        <input type="radio" id="${optionId}" name="quiz-option" value="${option}" ${checked}>
+                        <label for="${optionId}" class="option">${option}</label>
+                    </div>
+                `;
+            });
+
+            document.querySelectorAll('input[name="quiz-option"]').forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    userAnswers[currentQuestionIndex] = e.target.value;
+                });
+            });
+
+            if (currentQuestionIndex === currentQuiz.length - 1) {
+                quizNextBtn.textContent = 'Submit';
+            } else {
+                quizNextBtn.textContent = 'Next →';
+            }
+        }
+
+        function handleNextOrSubmit() {
+            if (userAnswers[currentQuestionIndex] === null) {
+                alert("Please select an answer.");
+                return;
+            }
+
+            if (currentQuestionIndex < currentQuiz.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                if (userAnswers.includes(null)) {
+                    alert("Please answer all questions before submitting.");
+                } else {
+                    calculateAndShowResults();
+                }
+            }
+        }
+
+        function calculateAndShowResults() {
+            let score = 0;
+            currentQuiz.forEach((question, index) => {
+                if (userAnswers[index] === question.a) {
+                    score++;
+                }
+            });
+
+            const totalQuestions = currentQuiz.length;
+            const percentage = (score / totalQuestions) * 100;
+            
+            let message = "";
+            if (percentage === 100) {
+                message = "Perfect score! Outstanding job!";
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+            } else if (percentage >= 75) {
+                message = "Great work! You really know your stuff.";
+            } else if (percentage >= 50) {
+                message = "Good effort! A little more practice will make perfect.";
+            } else {
+                message = "Keep practicing! You can improve.";
+            }
+
+            scoreText.innerHTML = `Your Score: <br> ${score} / ${totalQuestions}`;
+            quizResultMessage.textContent = message;
+            
+            questionView.classList.add('hidden');
+            quizNavigation.classList.add('hidden');
+            resultsView.classList.remove('hidden');
+        }
+
+        function closeQuiz() {
+            quizModalOverlay.classList.remove('visible');
+            quizModalOverlay.classList.add('hidden');
+        }
+        
+        quizNextBtn.addEventListener('click', handleNextOrSubmit);
+        quizCloseBtn.addEventListener('click', closeQuiz);
+        quizCloseResultsBtn.addEventListener('click', closeQuiz);
+
+        // --- BUILD ROADMAP and other functions... ---
+        function buildRoadmap() {
+            const roadmapKey = `${selectedBranch}-${selectedYear}`;
+            const roadmap = roadmapData.roadmaps[roadmapKey];
+            const svg = document.getElementById('roadmap-svg');
+            svg.innerHTML = '';
+            if (!roadmap) { roadmapTitle.textContent = "Roadmap Coming Soon!"; return; }
+            roadmapTitle.textContent = roadmap.title;
+
+            const pathData = "M 150 70 C 400 70, 400 230, 650 230 S 900 230, 900 390 S 600 390, 400 550 S 100 550, 150 710";
+            const milestoneCoords = [{x:150, y:70}, {x:440, y:160}, {x:850, y:310}, {x:400, y:550}, {x:150, y:710}];
+            
+            const road = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            road.setAttribute('id', 'svg-road-path');
+            road.setAttribute('d', pathData);
+            road.setAttribute('class', 'road-path');
+            svg.appendChild(road);
+
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            line.setAttribute('d', pathData);
+            line.setAttribute('class', 'road-line');
+            svg.appendChild(line);
+
+            let lastPhaseCompleted = true;
+            roadmap.phases.forEach((phase, index) => {
+                const coord = milestoneCoords[index];
+                if (!coord) return;
+                const isCompleted = userProgress[phase.id] && userProgress[phase.id].completed;
+                const isUnlocked = lastPhaseCompleted;
+
+                const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                group.setAttribute('class', 'milestone-group');
+                group.setAttribute('transform', `translate(${coord.x}, ${coord.y})`);
+                if (isCompleted) { group.classList.add('completed'); }
+                else if (isUnlocked) group.classList.add('unlocked');
+                else group.classList.add('locked');
+                
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('class', 'milestone-circle');
+                circle.setAttribute('r', '40');
+                
+                const icon = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                icon.setAttribute('class', 'milestone-icon');
+                icon.setAttribute('text-anchor', 'middle');
+                icon.setAttribute('dy', '8');
+                icon.textContent = isCompleted ? '✅' : phase.icon;
+
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('class', 'milestone-text');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('y', '65');
+                phase.name.split(' ').forEach((word, i) => { const tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); tspan.setAttribute('x', '0'); tspan.setAttribute('dy', `${i > 0 ? '1.2' : '0'}em`); tspan.textContent = word; text.appendChild(tspan); });
+
+                group.appendChild(circle);
+                group.appendChild(icon);
+                group.appendChild(text);
+                svg.appendChild(group);
+
+                lastPhaseCompleted = isCompleted;
+                
+                group.addEventListener('click', () => {
+                    if (!isUnlocked) { alert("Complete the previous phase to unlock this one!"); }
+                    else if (currentUser) { showResourceScreen(phase, index); }
+                    else { alert("Please log in to track your progress!"); }
+                });
+            });
+
+            const playerNeedle = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            playerNeedle.setAttribute('id', 'player-needle');
+            playerNeedle.setAttribute('d', 'M 0 -20 C -15 -20, -15 10, 0 15 C 15 10, 15 -20, 0 -20 Z');
+            svg.appendChild(playerNeedle);
+            updateNeedlePosition();
+        }
+
+        function updateNeedlePosition() {
+            const roadmap = roadmapData.roadmaps[`${selectedBranch}-${selectedYear}`];
+            if (!roadmap) return;
+            const roadPathElement = document.getElementById('svg-road-path');
+            if (!roadPathElement) return;
+            const pathLength = roadPathElement.getTotalLength();
+            const milestoneLengths = Array.from({length: 5}, (_, i) => (i / 4) * pathLength);
+            let lastCompletedIndex = -1;
+            for(let i = roadmap.phases.length - 1; i >= 0; i--) {
+                const phase = roadmap.phases[i];
+                if(userProgress[phase.id] && userProgress[phase.id].completed) {
+                    lastCompletedIndex = i;
+                    break;
+                }
+            }
+            let currentProgressPercentage = 0;
+            const nextSkillIndex = lastCompletedIndex + 1;
+            if (nextSkillIndex < roadmap.phases.length) {
+                const nextPhase = roadmap.phases[nextSkillIndex];
+                const progress = userProgress[nextPhase.id] || { checked: [] };
+                const checkedCount = progress.checked.filter(Boolean).length;
+                if (nextPhase.resources.length > 0) {
+                    currentProgressPercentage = checkedCount / nextPhase.resources.length;
+                }
+            }
+            const startLength = lastCompletedIndex >= 0 ? milestoneLengths[lastCompletedIndex] : 0;
+            const endLength = nextSkillIndex < milestoneLengths.length ? milestoneLengths[nextSkillIndex] : pathLength;
+            const segmentLength = endLength - startLength;
+            const targetLength = startLength + (segmentLength * currentProgressPercentage);
+            const point = roadPathElement.getPointAtLength(targetLength);
+            const pointAhead = roadPathElement.getPointAtLength(targetLength + 1);
+            const angle = Math.atan2(pointAhead.y - point.y, pointAhead.x - point.x) * (180 / Math.PI) + 90;
+            const playerNeedle = document.getElementById('player-needle');
+            playerNeedle.setAttribute('transform', `translate(${point.x}, ${point.y}) rotate(${angle})`);
+        }
+        
+        function showLoginModal() { loginModalOverlay.classList.remove('hidden'); loginModalOverlay.classList.add('visible'); }
+        function hideLoginModal() { loginModalOverlay.classList.remove('visible'); loginModalOverlay.classList.add('hidden'); }
+        function performLogin(username) { if (username) { currentUser = { name: username, id: `user_${username.toLowerCase()}` }; localStorage.setItem('techieguide_currentUser', JSON.stringify(currentUser)); loadProgress(); updateLoginUI(); if(selectedBranch && selectedYear) buildRoadmap(); } }
+        function logout() { currentUser = null; userProgress = {}; localStorage.removeItem('techieguide_currentUser'); updateLoginUI(); if(selectedBranch && selectedYear) buildRoadmap(); }
+        function updateLoginUI() { if (currentUser) { userDisplay.textContent = `Welcome, ${currentUser.name}!`; userDisplay.classList.remove('hidden'); loginBtn.classList.add('hidden'); logoutBtn.classList.remove('hidden'); } else { userDisplay.classList.add('hidden'); loginBtn.classList.remove('hidden'); logoutBtn.classList.add('hidden'); } }
+        function saveProgress() { if (currentUser) localStorage.setItem(currentUser.id, JSON.stringify(userProgress)); }
+        function loadProgress() { if (currentUser) { const p = localStorage.getItem(currentUser.id); userProgress = p ? JSON.parse(p) : {}; } }
+        function checkSession() { const u = localStorage.getItem('techieguide_currentUser'); if(u) { currentUser = JSON.parse(u); loadProgress(); updateLoginUI(); } }
+
+        // --- Event Listeners ---
+        branchButtons.forEach(b => b.addEventListener('click', () => showYearsScreen(b.dataset.branch)));
+        yearCards.forEach(c => c.addEventListener('click', () => showRoadmapScreen(c.dataset.year)));
+        homeNavLink.addEventListener('click', (e) => { e.preventDefault(); showHomepage(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+        branchNavLink.addEventListener('click', showHomepage);
+        helpNavLink.addEventListener('click', (e) => { e.preventDefault(); alert('contact us for help'); });
+        loginBtn.addEventListener('click', showLoginModal);
+        logoutBtn.addEventListener('click', logout);
+        loginModalCloseBtn.addEventListener('click', hideLoginModal);
+        loginModalOverlay.addEventListener('click', (e) => { if (e.target === loginModalOverlay) { hideLoginModal(); } });
+        loginForm.addEventListener('submit', (e) => { e.preventDefault(); const username = document.getElementById('username').value.trim(); if (username) { performLogin(username); hideLoginModal(); loginForm.reset(); } else { alert("Please enter a username."); } });
+        backToBranchesBtn.addEventListener('click', showHomepage);
+        backToYearsBtn.addEventListener('click', () => { if (selectedBranch) { showYearsScreen(selectedBranch); } });
+        backToRoadmapBtn.addEventListener('click', () => { roadmapSection.classList.remove('view-hidden'); resourceSection.classList.add('view-hidden'); buildRoadmap(); });
+        document.getElementById('mark-skill-complete-btn').addEventListener('click', () => {
+            const { phase, index } = currentlyViewingSkill;
+            userProgress[phase.id] = { ...userProgress[phase.id], completed: true };
+            saveProgress();
+            roadmapSection.classList.remove('view-hidden');
+            resourceSection.classList.add('view-hidden');
+            const isFinalNode = index === roadmapData.roadmaps[`${selectedBranch}-${selectedYear}`].phases.length - 1;
+            if(isFinalNode) { confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } }); }
+            buildRoadmap();
+        });
+        checkSession();
+    </script>
+</body>
+</html>
